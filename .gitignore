@@ -1,3 +1,5 @@
 .micropico
 .vscode
-*.code-workspace
+*.code-workspacedocs/build/
+
+docs/build/
