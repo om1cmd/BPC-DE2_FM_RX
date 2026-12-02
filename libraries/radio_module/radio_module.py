@@ -80,6 +80,12 @@ class Radio:
     SI4703_SEEK_UP =        1
 
     def __init__(this,i2c,rstPin):
+        """Class constructor.
+
+        Args:
+            i2c (I2C object)
+            rstPin (Pin object)
+        """
         this.i2c=i2c            # 允许i2c共享，但是si4703不支持超过400k的i2c时钟
         this.address=0x10
         this.resetPin=rstPin
@@ -89,6 +95,7 @@ class Radio:
         this.rds_rt = [0] * 64
 
     def ReadRegisters(this):
+        """This method reads values from radio module registers and stores them in this.registers"""
         # 虽然si4703 datasheet上说其有16个寄存器，每个寄存器2byte大小。
         # 但是这16个寄存器的内容只能一次性读取，不支持分别读取，而且后4个RDS相关寄存器排在了最前面。
 
@@ -108,6 +115,7 @@ class Radio:
                 regIndex = 0
 
     def WriteRegisters(this):
+        """This method writes values currently present in this.registers to the radio module"""
         # 写操作自动从0x02寄存器开始，不需要发送寄存器地址。
         # 由于前2个设备信息寄存器、后面8个寄存器：2个保留寄存器，2个只读状态寄存器以及后4个RDS寄存器，都是只读寄存器不需要写入，
         # 所以写入时一次性写入6个寄存器的内容
@@ -125,6 +133,7 @@ class Radio:
         this.i2c.writeto(this.address, WriteBuffer)
 
     def Init(this):
+        """This method initializes the radio."""
         # 要使用si4703的两线模式，需要SEN置高，SDA置低，然后重启si4703。
         # 由于市场常见si4703模块都已经对SEN做了拉高，而SDA开始传输前为低，因此对si4703上电的初始化，需要先做一次重启。
         # 如果不先做重启操作，初始化i2c以后，无法扫描到i2c上的si4703设备。
@@ -159,6 +168,7 @@ class Radio:
         time.sleep(.11) # 启动需要一段时间，根据datasheet等待0.11s
 
     def ShutDown(this):
+        """This method deinitializes the radio. Use it at the end of your program."""
         # 根据datasheet描述，关闭si4703需要0x02寄存器的ENABLE位和DISABLE位同时置1
         this.ReadRegisters()
         this.registers[this.REG_POWERCFG] |= (1<<this.SI4703_ENABLE)
@@ -166,6 +176,7 @@ class Radio:
         this.WriteRegisters() # Update
 
     def printInfo(this):
+        """This method print information about used radio module"""
         this.ReadRegisters()
         pn,mfgid=divmod(this.registers[this.REG_DEVICEID],0x1000)
         rev,other=divmod(this.registers[this.REG_CHIPID],0b10000000000)
@@ -184,6 +195,11 @@ class Radio:
         print(version)
 
     def SetChannel(this,channel):
+        """This method tunes radio to a selected channel
+
+        Args:
+            channel (int): Channel value in MHz * 10 (875 for 87.5 MHz)
+        """
         # channel变量为从0开始的正整型，为欲设置频率值乘10,如97.4MHz,需要传入974。
         # 0x05寄存器的[7:6]为波段位，默认00表示87.5-108MHz的欧美FM频段。
         # 0x03寄存器的[9:0]为频道位，储存的是频道间隔的个数。
@@ -205,11 +221,21 @@ class Radio:
         this.WriteRegisters()
 
     def GetChannel(this):
+        """This method reads current channel from radio registers and returns it.
+
+        Returns:
+            channel: Channel value in MHz * 10 (channel 875 means 87.5 MHz)
+        """
         # 读取0x03寄存器的[9:0]位计算频率。主要用于seek操作以后的频率获取。
         this.ReadRegisters()
         return ((this.registers[this.REG_READCHAN] & this.SI4703_READCHAN_MASK) + 875) # Mask out everything but the lower 10 bits
 
     def SetVolume(this,volume):
+        """This method sets AF volume.
+
+        Args:
+            volume (int): AF volume between 0 and 15.
+        """
         # 设置音量，0x05的[3:0]为音量位。
         this.ReadRegisters()
         if(volume < 0): volume = 0
@@ -219,19 +245,31 @@ class Radio:
         this.WriteRegisters()
 
     def GetVolume(this):
+        """This method reads AF volume from radio registers and returns it.
+
+        Returns:
+            volume (int): AF volume
+        """
         # 读取当前音量
         this.ReadRegisters()
         return (this.registers[this.REG_SYSCONFIG2] & this.SI4703_VOLUME_MASK)
 
     def SeekUp(this):
+        """This is a convenience method that calls Seek method with argument 1 for seeking up."""
         # 向seek方法传入1，使向频率更大的方向搜索
         this.Seek(this.SI4703_SEEK_UP)
 
     def SeekDown(this):
+        """This is a convenience method that calls Seek method with argument 0 for seeking down."""
         # 向seek方法传入0，使向频率更小的方向搜索
         this.Seek(this.SI4703_SEEK_DOWN)
 
     def Seek(this,seekDirection):
+        """This method tunes the radio up or down until there is a signal present.
+
+        Args:
+            seekDirection (int): 0 for seek down and 1 for seek up
+        """
         this.ReadRegisters()
         # 设置搜索模式，是否在到达频段最大或最小频率时，是否从另一端继续搜索
         this.registers[this.REG_POWERCFG] |= (1<<this.SI4703_SKMODE)
@@ -253,11 +291,18 @@ class Radio:
         this.registers[this.REG_POWERCFG] &= ~(1<<this.SI4703_SEEK) # 在搜索完成以后，清除搜索位。
         this.WriteRegisters()
 
+    # extra methods added to original class - Marek Micka
     def GetRSSI(this):
+        """This method reads RSSI value from radio module registers and returns it.
+
+        Returns:
+            RSSI (float): RSSI value in dBuV
+        """
         this.ReadRegisters()
         return (this.registers[this.REG_STATUSRSSI] & 0x00FF)
 
     def GetRDS(this):
+        """This method reads RDS data from radio module registers."""
         this.ReadRegisters()
         this.WriteRegisters()
 
