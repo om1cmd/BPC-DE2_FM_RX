@@ -188,6 +188,7 @@ def main():
     screen_refresh_due = True   # draw the first frame immediately
     radio.EnableRDS(True)
     radio.SetChannel(951) # default channel
+    encoder.set(value=radio.GetChannel())
 
     try:
         while True:
