@@ -207,7 +207,7 @@ OLED display was verified using [modified code](component-verification/oled-disp
 ![Picture of OLED](component-verification/oled-display/oled_proof.jpg)
 
 ## Poster and video link 
-<img src="visualization-graphics/poster_demo.png" width="50%" alt="Picture of the poster">
+<img src="visualization-graphics/FM_radio_receiver.png" width="50%" alt="Picture of the poster">
 
 *Demo version of the poster*
 
