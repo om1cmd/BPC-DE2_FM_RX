@@ -1,9 +1,21 @@
+"""
+Verification of the SH1106 OLED display.
+
+Shows a static test screen (frequency and RDS placeholders) to check that
+the display is connected and working. Press Ctrl+C to stop.
+
+Authors:
+---------
+- Pavel Trojan
+"""
+
 from machine import I2C, Pin
 from sh1106 import SH1106_I2C
 import time
 
 
 def main():
+    """Draw the test screen and keep it on until Ctrl+C is pressed."""
     i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000)
     oled = SH1106_I2C(i2c)
 

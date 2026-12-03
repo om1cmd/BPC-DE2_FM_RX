@@ -3,6 +3,35 @@ This is a project for digital electronics course BPC-DE2 on BUT FEEC, FM radio r
 
 FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal. This inaudible digital data can include station information and RadioText, such as the currently playing song or other short messages, which a compatible receiver can decode.
 
+
+## Controls, Inputs and Outputs
+### Controls
+
+| Control | Action | Result |
+| ------ | ------ | ------ |
+| Rotary encoder | Turn clockwise / counter-clockwise | Tunes the radio up / down in 0.1 MHz steps within 87.5-108.0 MHz |
+| Seek button (push switch of the rotary encoder) | Press | Seeks the next station towards higher frequencies and stops at the first station with a sufficient signal |
+| `Ctrl+C` in the MicroPython console | Press | Stops the program: the display is cleared and switched off and the tuner is powered down |
+
+The tuning range can be changed in [`main.py`](main.py) (`minimum_frequency`, `maximum_frequency`) according to the local bandplan. The direction of rotation and the encoder step mode can be adjusted with the `reverse` and `half_step` parameters of `RotaryIRQ` in [`rotary_irq_rp2.py`](libraries/rotary_encoder/rotary_irq_rp2.py).
+
+### Inputs
+
+| Input | Connected to | Description |
+| ------ | ------ | ------ |
+| FM broadcast signal | Si4703 | Received by the Si4703 module (headphones serve as an antenna), which also decodes the RDS data |
+| Rotary encoder (CLK, DT) | GP12, GP3 | Manual tuning. Both signals generate interrupts |
+| Seek button (encoder push switch, SW) | GP2 | Starts the automatic station seek. The pin uses the internal pull-up resistor and a rising-edge interrupt, so the seek starts when the knob is released |
+
+### Outputs
+
+| Output | Connected to | Description |
+| ------ | ------ | ------ |
+| Audio | Si4703 headphone output | Audio of the tuned station |
+| OLED display | I2C, SDA GP4, SCL GP5 | Shows the tuned frequency, signal strength and RDS data |
+
+The Si4703 and the OLED display share one I2C bus (I2C0, 100 kHz). 
+
 ## Team members:
 - Marek Mička
 - Šimon Tokarčík
@@ -61,12 +90,67 @@ Prototyppe creation, integration into main, git updates
 | Pavel Trojan | Adressing mistakes, git updates, documentation |
 | Alexandr Stoljar | Adressing mistakes, git updates, documentation |
 
+### Week 4
+Basic functionality achieved, updating FM library for RSSI and RDS, creation of documentation, sphinx research, git updates
+
+| Person | Responsibility |
+| ------ | -------------- |
+| Marek Mička | Updating FM library for RSSI and RDS, git updates, documentation |
+| Šimon Tokarčík | Updating FM library for RSSI and RDS, git updates, documentation |
+| Pavel Trojan | Adressing mistakes, documentation |
+| Alexandr Stoljar | Sphinx research, git updates, documentation, poster prototype |
+
 ## Git structure
 Currently proposed repository structure:
 
-![Git structure](visualization-graphics/git-structure.png)
+```
+.
+├── component-verification
+│   ├── oled-display
+│   │   ├── oled.py
+│   │   └── oled_proof.jpg
+│   ├── radio_Si4703
+│   │   ├── console_output.png
+│   │   └── radio_verification.py
+│   └── rotary-encoder
+│       ├── encoder_analyzer_output.png
+│       ├── encoder_analyzer_output2.png
+│       ├── encoder_test.png
+│       └── encoder_test.py
+├── libraries
+│   ├── radio_module
+│   │   ├── LICENSE.txt
+│   │   └── radio_module.py
+│   ├── rotary_encoder
+│   │   ├── rotary.py
+│   │   └── rotary_irq_rp2.py
+│   ├── gpio_devices.py
+│   └── sh1106.py
+├── visualization-graphics
+│   ├── block_diagram.png
+│   ├── pinout_schematic.png
+│   └── poster_demo.png
+├── .gitignore
+├── LICENSE
+├── README.md
+└── main.py
+```
 
 *Git structure may be subject to change*
+
+##  Software Architecture
+
+| Module | Description |
+| ------ | ----------- |
+| [`main.py`](main.py) | Main program, controls the radio module using the rotary encoder and displays data on OLED display |
+| [`radio_module.py`](libraries/radio_module/radio_module.py) | Driver for the Silicon Labs Si4703 FM tuner with RDS support |
+| [`rotary.py`](libraries/rotary_encoder/rotary.py) | Platform-independent rotary encoder logic |
+| [`rotary_irq_rp2.py`](libraries/rotary_encoder/rotary_irq_rp2.py) | Rotary encoder driver for the Raspberry Pi Pico |
+| [`sh1106.py`](libraries/sh1106.py) | Provides an interface for controlling an OLED display using the SH1106 driver |
+| [`gpio_devices.py`](libraries/gpio_devices.py) | Management of common input/output components |
+| [`oled.py`](component-verification/oled-display/oled.py) | Verification of the SH1106 OLED display |
+| [`radio_verification.py`](component-verification/radio_Si4703/radio_verification.py) | Verification of the Si4703 FM tuner |
+| [`encoder_test.py`](component-verification/rotary-encoder/encoder_test.py) | Verification of the rotary encoder |
 
 ## Timing and Concurrency Plan
 
@@ -76,19 +160,24 @@ Currently proposed repository structure:
 | FM Module | Response to event of Rotary Encoder |
 | OLED Display | Forced update once per 100 ms |
 | OLED Display | Flag check for rotary encoder event every 10 ms |
+| RDS data | Update on Rotary Encoder event |
+| RDS data | Forced update once per 100 ms |
 
 ## Module verification
 ### FM Radio module with Si4703
-To control the FM module use a library found on github by Chi Zhang.
+To control the FM module use a [library](libraries/radio_module/radio_module.py) found on github by Chi Zhang. The radio module was successfully verified using the [verification code](component-verification/radio_Si4703/radio_verification.py).
 
 [Link to original repository](https://github.com/bh1rio/micropython-si4703/tree/main?tab=BSD-3-Clause-1-ov-file)
 
 In order to correctly initialize out module, original code had to be modified. Instead of passing I2C object to the constructor of Radio class, we pass I2C SDA and SCL pins to it. Then during radio initialization SDA pin needs to be held low while reset pin is taken high, so that the module initializes in 2-wire I2C mode. After that I2C communication is initialized.
 
-*After further development, issues with the passing of I2C object were resolved and the code was restored to its original version.*
+*After further development, issues with the passing of I2C object were resolved and the code was restored*
 
 #### Console output of FM module verification code
 ![Console output_fm](component-verification/radio_Si4703/console_output.png)
+
+#### RDS data and RSSI
+To process RDS data and RSSI new methods GetRSSI, EnableRDS, ClearRDS, RdsUpdate, GetPS, GetRT and ReadRDS were added to the [library](libraries/radio_module/radio_module.py).
 
 ### Rotary Encoder
 Rotary encoder is controlled by libraries found on Github by Mike Teachman.
@@ -108,6 +197,7 @@ Turning of the rotary encoder was successfully tested using libraries [rotary.py
 ![Logic_analyzer2](component-verification/rotary-encoder/encoder_analyzer_output2.png)
 
 ### OLED Display
+To control the OLED display a [library](libraries/sh1106.py) by Shujen Chen et al. and Tomáš Frýza was used.
 OLED display was verified using [modified code](component-verification/oled-display/oled.py) originally from [BPC-DE2 course](https://gitlab.fekt.vut.cz/fryza/micropython-course-labs).
 
 #### Picture of verified OLED display
@@ -128,13 +218,17 @@ Link to the video:
 - Links to the poster and demonstration video.
 
 ## References
+### Disclaimer
+[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods.
+
+### Datasheets
 - [Raspberry Pi Pico W datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-2-pico-w-datasheet.pdf)
 - [Si4703 FM radio tuner datasheet](https://components101.com/sites/default/files/component_datasheet/Si4703-FM-Radio-Tuner-Datasheet.pdf)
 - [SH1106 datasheet](https://www.displayfuture.com/Display/datasheet/controller/SH1106.pdf)
 - [KY-040 datasheet](https://components101.com/sites/default/files/component_datasheet/KY-04-Rotary-Encoder-Datasheet.pdf)
 
+### Libraries
 - [MicroPython Si4703 library by Chi Zhang](https://github.com/bh1rio/micropython-si4703/tree/main)
-- [MicroPython rotary encoder library by Mike Teachman](https://github.com/miketeachman/micropython-rotary/tree/master)
+- [MicroPython rotary encoder libraries by Mike Teachman](https://github.com/miketeachman/micropython-rotary/tree/master)
 - [MicroPython basic GPIO devices library by Tomáš Frýza](https://gitlab.fekt.vut.cz/fryza/micropython-course-labs/-/blob/main/examples/_modules/gpio_devices.py)
-
-
+- [SH1106 library by Shujen Chen et al. and Tomáš Frýza](https://gitlab.fekt.vut.cz/fryza/micropython-course-labs/-/blob/main/examples/_modules/sh1106.py)

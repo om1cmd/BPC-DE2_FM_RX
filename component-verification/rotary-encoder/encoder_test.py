@@ -1,9 +1,20 @@
+"""
+Verification of the rotary encoder.
+
+Prints the encoder value (0 to 5, wrapping around) every time it changes.
+
+Authors:
+---------
+- Alexandr Stoljar
+"""
+
 import time
 from rotary_irq_rp2 import RotaryIRQ
 
 #necessary to change half_step in rotary_irq-rp2.py to True
 
 def main():
+    """Print the encoder value whenever it changes."""
     r = RotaryIRQ(pin_num_clk=12,
                   pin_num_dt=13,
                   min_val=0,

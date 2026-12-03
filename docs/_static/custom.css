@@ -1,0 +1,11 @@
+/* The Read the Docs theme keeps table cells on one line, which cuts off long
+   text in the list tables. Let the cells wrap instead. */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+    white-space: normal !important;
+}
+
+/* Make the page use the available width a bit better */
+.wy-nav-content {
+    max-width: 1000px;
+}
