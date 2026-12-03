@@ -8,7 +8,7 @@ FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal.
 [BPC-DE2 FM Receiver](https://fm-rx.readthedocs.io/en/latest/)
 
 ## Video demonstration
-![video_demonstration](visualization-graphics/video_demonstration_720p.mp4)
+https://github.com/user-attachments/assets/143f2c2b-277d-4b71-9f6d-3a150dbcfe02
 
 ## Controls, Inputs and Outputs
 ### Controls
