@@ -138,7 +138,7 @@ def oled_draw(oled, frequency, rssi, ps, rt, rds_valid):
     if rds_valid:
         oled.text(f'Radio: {ps}', 0, 20)
         for i, line in enumerate(wrap_text(rt, CHARS_PER_LINE, RT_MAX_LINES)):
-            oled.text(line, 0, 28 + i * 8)
+            oled.text(line, 0, 28 + i * 9)
     else:
         oled.text('RDS: no data', 0, 20)
 
