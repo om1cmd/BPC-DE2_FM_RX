@@ -3,9 +3,12 @@ This is a project for digital electronics course BPC-DE2 on BUT FEEC, FM radio r
 
 FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal. This inaudible digital data can include station information and RadioText, such as the currently playing song or other short messages, which a compatible receiver can decode.
 
-### Sphinx documentation link: 
+### Sphinx documentation link
 
 [BPC-DE2 FM Receiver](https://fm-rx.readthedocs.io/en/latest/)
+
+## Video demonstration
+![video_demonstration](visualization-graphics/video_demonstration_720p.mp4)
 
 ## Controls, Inputs and Outputs
 ### Controls
