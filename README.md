@@ -5,9 +5,7 @@ FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal.
 
 ### Sphinx documentation link: 
 
-https://fm-rx.readthedocs.io/en/latest/
 [BPC-DE2 FM Receiver](https://fm-rx.readthedocs.io/en/latest/)
-
 
 ## Controls, Inputs and Outputs
 ### Controls
