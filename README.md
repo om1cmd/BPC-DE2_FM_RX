@@ -5,9 +5,7 @@ FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal.
 
 ### Sphinx documentation link: 
 
-https://fm-rx.readthedocs.io/en/latest/
 [BPC-DE2 FM Receiver](https://fm-rx.readthedocs.io/en/latest/)
-
 
 ## Controls, Inputs and Outputs
 ### Controls
@@ -209,22 +207,26 @@ OLED display was verified using [modified code](component-verification/oled-disp
 ![Picture of OLED](component-verification/oled-display/oled_proof.jpg)
 
 ## Poster and video link 
-<img src="visualization-graphics/poster_demo.png" width="50%" alt="Picture of the poster">
+<img src="visualization-graphics/FM_radio_receiver.png" width="50%" alt="Picture of the poster">
 
 *Demo version of the poster*
 
 Link to the video: 
 ....
 
-## TO DO list - required contents
-- Problem statement and summary of the solution.
-- Setup and operating instructions, including required MicroPython modules.
-- Hardware inventory and any assumptions or limitations.
-- Links to the poster and demonstration video.
+## Local build of Sphinx documentation
+Sphinx is located in [`docs/`](docs)
+```
+pip install -r [your local path]docs\requirements.txt   
+# Example: pip install -r C:\Users\anon\github_repos\docs\requirements.txt
+
+[your local path]docs\make html        # Linux / macOS (or .\make.bat html on Windows)
+# Example: C:\Users\anon\github_repos\docs\make.bat html
+```
 
 ## References
 ### Disclaimer
-[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods.
+[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods. It was also used while designing Sphinx documentation structure.
 
 ### Datasheets
 - [Raspberry Pi Pico W datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-2-pico-w-datasheet.pdf)
