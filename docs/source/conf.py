@@ -66,8 +66,11 @@ release = ''
 # -- General configuration ---------------------------------------------------
 extensions = [
     'sphinx.ext.autodoc',
+    'sphinx_rtd_theme',
     'sphinx.ext.viewcode',
 ]
+
+html_theme = "sphinx_rtd_theme"
 
 exclude_patterns = ['build', 'Thumbs.db', '.DS_Store']
 
