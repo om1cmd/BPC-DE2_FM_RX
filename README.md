@@ -214,15 +214,19 @@ OLED display was verified using [modified code](component-verification/oled-disp
 Link to the video: 
 ....
 
-## TO DO list - required contents
-- Problem statement and summary of the solution.
-- Setup and operating instructions, including required MicroPython modules.
-- Hardware inventory and any assumptions or limitations.
-- Links to the poster and demonstration video.
+## Local build of Sphinx documentation
+Sphinx is located in [`docs/`](docs)
+```
+pip install -r [your local path]docs\requirements.txt   
+# Example: pip install -r C:\Users\anon\github_repos\docs\requirements.txt
+
+[your local path]docs\make html        # Linux / macOS (or .\make.bat html on Windows)
+# Example: C:\Users\anon\github_repos\docs\make.bat html
+```
 
 ## References
 ### Disclaimer
-[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods.
+[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods. It was also used while designing Sphinx documentation structure.
 
 ### Datasheets
 - [Raspberry Pi Pico W datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-2-pico-w-datasheet.pdf)
