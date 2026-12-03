@@ -133,12 +133,12 @@ def oled_draw(oled, frequency, rssi, ps, rt, rds_valid):
     """
     oled.fill(0)
     oled.text(f'FREQ: {format_frequency(frequency)} MHz', 0, 0)
-    oled.text(f'RSSI: {rssi} dBuV', 0, 8)
+    oled.text(f'RSSI: {rssi}   dBuV', 0, 8)
 
     if rds_valid:
-        oled.text(f'PS: {ps}', 0, 20)
+        oled.text(f'Radio: {ps}', 0, 20)
         for i, line in enumerate(wrap_text(rt, CHARS_PER_LINE, RT_MAX_LINES)):
-            oled.text(line, 0, 32 + i * 8)
+            oled.text(line, 0, 28 + i * 8)
     else:
         oled.text('RDS: no data', 0, 20)
 
@@ -187,6 +187,7 @@ def main():
     last_state = None   # what is currently drawn, to skip redundant redraws
     screen_refresh_due = True   # draw the first frame immediately
     radio.EnableRDS(True)
+    radio.SetChannel(951) # default channel
 
     try:
         while True:
