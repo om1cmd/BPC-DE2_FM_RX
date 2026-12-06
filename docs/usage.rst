@@ -37,9 +37,9 @@ Controls
    * - Seek button (push the encoder knob)
      - Press and release
      - Seeks the next station towards higher frequencies and stops at the first
-       station with a sufficient signal. The seek stops at the upper band limit
-       and does not wrap around. The encoder follows the frequency that was
-       found, so tuning continues from there. The pin uses an internal pull-up
+       station with a sufficient signal. The seek stops at the upper band limit.
+       When pressed again at upper band limit, seek starts at lowest frequency.
+       Tuning continues from found frequency. The pin uses an internal pull-up
        and a rising-edge interrupt, so the seek starts when the knob is
        released.
    * - ``Ctrl+C`` in the MicroPython console

@@ -5,7 +5,7 @@ FM broadcasts can carry Radio Data System (RDS) data alongside the audio signal.
 
 ### Sphinx documentation link
 
-[BPC-DE2 FM Receiver](https://fm-rx.readthedocs.io/en/latest/)
+[BPC-DE2 FM Receiver]()
 
 ## Video demonstration
 https://github.com/user-attachments/assets/143f2c2b-277d-4b71-9f6d-3a150dbcfe02
@@ -53,17 +53,24 @@ The Si4703 and the OLED display share one I2C bus (I2C0, 100 kHz).
 | I2C OLED display | [SH1106](https://www.displayfuture.com/Display/datasheet/controller/SH1106.pdf) | Displays station and other receiver information. |
 | Rotary encoder | [KY-040](https://components101.com/sites/default/files/component_datasheet/KY-04-Rotary-Encoder-Datasheet.pdf) | Lets the user tune the radio. |
 
-## Pinout schematic
+## Pin assignment
 
 ![Pinout schematic](visualization-graphics/pinout_schematic.png)
 
-*Certain parts of pinout schematic such as GPIO connections may be subject to change*
+The pins above are the ones configured in [`main.py`](main.py). If the wiring is changed, change the pin numbers in `main.main()` accordingly.
+
+| Signal | Pico GPIO | Note |
+| ------ | --------- | ---- |
+| I2C0 SDA (Si4703 and OLED) | GP4 | Both devices share one I2C bus |
+| I2C0 SCL (Si4703 and OLED) | GP5 | Bus clock is 100 kHz; the Si4703 does not support more than 400 kHz |
+| Si4703 reset | GP22 | Used during start-up to select the 2-wire (I2C) mode |
+| Rotary encoder CLK | GP12 | Interrupt on both edges |
+| Rotary encoder DT | GP3 | Interrupt on both edges |
+| Encoder push switch SW | GP2 | Internal pull-up; pushing the encoder knob connects the pin to ground |
 
 ## Block diagram
 
 ![Block diagram](visualization-graphics/block_diagram.png)
-
-*Block diagram may be subject to change*
 
 ## Progression and responsibilities
 ### Week 1
@@ -106,11 +113,22 @@ Basic functionality achieved, updating FM library for RSSI and RDS, creation of 
 | Pavel Trojan | Adressing mistakes, documentation |
 | Alexandr Stoljar | Sphinx research, git updates, documentation, poster prototype |
 
+### Week 5
+Creation of sphinx documentation, updating git documentation, finishing touches, video and poster creation
+
+| Person | Responsibility |
+| ------ | -------------- |
+| Marek Mička | Finishing touches, video creation |
+| Šimon Tokarčík | Local sphinx build, updating git documentation |
+| Pavel Trojan | Video creation |
+| Alexandr Stoljar | Online sphinx build, poster creation |
+
 ## Git structure
 Currently proposed repository structure:
 
 ```
 .
+├── .github/workflows/docs.yml
 ├── component-verification
 │   ├── oled-display
 │   │   ├── oled.py
@@ -123,6 +141,7 @@ Currently proposed repository structure:
 │       ├── encoder_analyzer_output2.png
 │       ├── encoder_test.png
 │       └── encoder_test.py
+├── docs    # sphinx related files
 ├── libraries
 │   ├── radio_module
 │   │   ├── LICENSE.txt
@@ -135,7 +154,8 @@ Currently proposed repository structure:
 ├── visualization-graphics
 │   ├── block_diagram.png
 │   ├── pinout_schematic.png
-│   └── poster_demo.png
+│   ├── FM_radio_receiver.png
+│   └── video_demonstration_720p.mp4
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -164,10 +184,9 @@ Currently proposed repository structure:
 | ------ | -------------- |
 | Rotary Encoder | Interrupt at event |
 | FM Module | Response to event of Rotary Encoder |
-| OLED Display | Forced update once per 100 ms |
+| OLED Display | Update once per 250 ms if any changes are found |
 | OLED Display | Flag check for rotary encoder event every 10 ms |
-| RDS data | Update on Rotary Encoder event |
-| RDS data | Forced update once per 100 ms |
+| RDS data | Checks for new RDS data once per 40 ms |
 
 ## Module verification
 ### FM Radio module with Si4703
@@ -209,13 +228,23 @@ OLED display was verified using [modified code](component-verification/oled-disp
 #### Picture of verified OLED display
 ![Picture of OLED](component-verification/oled-display/oled_proof.jpg)
 
-## Poster and video link 
+#### Final display structure
+
+```
+FREQ: 97.4 MHz        # tuned frequency
+RSSI: 32 dBuV         # received signal strength
+
+Radio: RADIO 1        # RDS Program Service name (station name)
+RadioText line 1      # RDS RadioText, e.g. the current song,
+RadioText line 2      # wrapped to 4 lines of 16 characters
+RadioText line 3
+RadioText line 4
+```
+
+## Poster
 <img src="visualization-graphics/FM_radio_receiver.png" width="50%" alt="Picture of the poster">
 
 *Demo version of the poster*
-
-Link to the video: 
-....
 
 ## Local build of Sphinx documentation
 Sphinx is located in [`docs/`](docs)
@@ -229,7 +258,7 @@ pip install -r [your local path]docs\requirements.txt
 
 ## References
 ### Disclaimer
-[Claude AI](https://claude.com/) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods. It was also used while designing Sphinx documentation structure.
+[Claude AI](https://claude.com/) (model Sonnet 5.5) was used for translating comments to english in [radio_module.py](libraries/radio_module/radio_module.py) and helping with the creation of RDS based methods. It was also used while designing Sphinx documentation structure.
 
 ### Datasheets
 - [Raspberry Pi Pico W datasheet](https://pip-assets.raspberrypi.com/categories/686-raspberry-pi-pico-w/documents/RP-008312-DS-2-pico-w-datasheet.pdf)

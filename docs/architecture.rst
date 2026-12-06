@@ -38,8 +38,7 @@ Program flow
 
 The program follows one rule: **interrupt handlers only set flags, all I2C
 communication happens in the main loop.** The Si4703 and the OLED display share
-one I2C bus, so this guarantees that the bus is never accessed from two places
-at the same time and that the handlers stay short.
+one I2C bus.
 
 .. list-table::
    :header-rows: 1
